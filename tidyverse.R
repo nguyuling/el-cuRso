@@ -1,10 +1,9 @@
 birthweight <- read.csv("birthweight.csv")
-miRNA <- read.csv("miRNA.csv")
 miRNA <- as.data.frame(t(miRNA)) # transpose the data frame
 miRNA$ID <- gsub("sample.", "", rownames(miRNA)) # assign the number from rownames to new id col
 experiment <- merge(birthweight, miRNA)
-experiment <- experiment %>% rename("miR-16" = V1, "miR-21" = V2, "miR-146a" = V3, "miR-182" = V4)
 experiment$smoker <- experiment$smoker == "yes"
+experiment$low.birthweight <- as.logical(experiment$low.birthweight)
 experiment <- experiment %>%
     separate(col = birth.date, sep = "[/]", into = c("month", "day", "year")) # separate col into cols
 
@@ -31,7 +30,7 @@ experiment %>%
     select(smoker, `miR-16`, `miR-21`, `miR-146a`, `miR-182`, ID) %>%
     pivot_longer(cols = c(`miR-16`, `miR-21`, `miR-146a`, `miR-182`),
                  names_to = "gene",
-                 values_to = "expression") %>%
+                 values_to = "expression")
     pivot_wider(id_cols = c(ID, smoker),
                 names_from = gene,
                 values_from = expression)
